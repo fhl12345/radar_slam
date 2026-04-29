@@ -1,0 +1,148 @@
+{
+    "name": "nafnet_double_encoder_rconv_splitcaCond_PCFNsplitca_Unet",
+    "gpu_ids": [
+        0
+    ],
+    "seed": -1,
+    "finetune_norm": false,
+    "path": {
+        "base_dir": "experiments",
+        "code": "code",
+        "tb_logger": "tb_logger",
+        "results": "results",
+        "checkpoint": "checkpoint",
+        "resume_state": null
+    },
+    "datasets": {
+        "train": {
+            "which_dataset": {
+                "name": [
+                    "data.dataset",
+                    "RL_New"
+                ],
+                "args": {
+                    "data_root": "2019-01-10-11-46-21-radar-oxford-10k",
+                    "mode": "train"
+                }
+            },
+            "dataloader": {
+                "validation_split": 2,
+                "args": {
+                    "batch_size": 1,
+                    "num_workers": 2,
+                    "shuffle": true,
+                    "pin_memory": true,
+                    "drop_last": true
+                },
+                "val_args": {
+                    "batch_size": 1,
+                    "num_workers": 2,
+                    "shuffle": false,
+                    "pin_memory": true,
+                    "drop_last": false
+                }
+            }
+        },
+        "val": {
+            "which_dataset": {
+                "name": "RL_New",
+                "args": {
+                    "data_root": "2019-01-10-11-46-21-radar-oxford-10k",
+                    "mode": "val"
+                }
+            }
+        },
+        "test": {
+            "which_dataset": {
+                "name": "RL_New",
+                "args": {
+                    "data_root": "2019-01-10-11-46-21-radar-oxford-10k",
+                    "mode": "test"
+                }
+            },
+            "dataloader": {
+                "args": {
+                    "batch_size": 1,
+                    "num_workers": 4,
+                    "pin_memory": true
+                }
+            }
+        }
+    },
+    "model": {
+        "which_model": {
+            "name": [
+                "models.model",
+                "Palette"
+            ],
+            "args": {
+                "sample_num": 3,
+                "task": "denoise",
+                "ema_scheduler": {
+                    "ema_start": 1,
+                    "ema_iter": 1,
+                    "ema_decay": 0.9999
+                },
+                "optimizers": [
+                    {
+                        "lr": 5e-05,
+                        "weight_decay": 0
+                    }
+                ]
+            }
+        },
+        "which_networks": [
+            {
+                "name": [
+                    "models.network_x0_dpm_solver",
+                    "Network"
+                ],
+                "args": {
+                    "init_type": "kaiming",
+                    "module_name": "nafnet_double_encoder_rconv_splitcaCond_PCFNsplitca_Unet",
+                    "unet": {
+                        "img_channel": 1,
+                        "width": 64,
+                        "middle_blk_num": 1,
+                        "enc_blk_nums": [1, 1, 1, 1],
+                        "dec_blk_nums": [1, 1, 1, 1]
+                    },
+                    "beta_schedule": {
+                        "train": {
+                            "schedule": "sigmoid",
+                            "n_timestep":2000,
+                            "linear_start": 1e-06,
+                            "linear_end": 0.01
+                        },
+                        "test": {
+                            "schedule": "sigmoid",
+                            "n_timestep": 1000,
+                            "linear_start": 0.0001,
+                            "linear_end": 0.09
+                        }
+                    }
+                }
+            }
+        ],
+        "which_losses": [
+            "mse_loss"
+        ],
+        "which_metrics": [
+            "mae"
+        ]
+    },
+    "train": {
+        "n_epoch": 300,
+        "n_iter": 10000000,
+        "val_epoch": 50,
+        "save_checkpoint_epoch": 20,
+        "log_iter": 8000,
+        "tensorboard": true
+    },
+    "debug": {
+        "val_epoch": 500,
+        "save_checkpoint_epoch": 1,
+        "log_iter": 10,
+        "debug_split": 50
+    }
+}
